@@ -8,6 +8,9 @@ import os
 
 WIKI_BASE_URL   = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
+# Set SSL_VERIFY=false in office environments with corporate proxy
+SSL_VERIFY = os.getenv("SSL_VERIFY", "true").lower() != "false"
+
 OLLAMA_MODEL    = os.getenv("OLLAMA_MODEL",    "llama3.2")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 

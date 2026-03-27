@@ -2,6 +2,7 @@
 # tools/extractor_tools.py
 # ─────────────────────────────────────────────
 import requests
+from config import SSL_VERIFY
 
 
 def read_news(country: str) -> dict:
@@ -18,7 +19,7 @@ def read_news(country: str) -> dict:
 
     print(f"[News] Fetching GDELT news for '{country}'")
 
-    response = requests.get(url, params=params, timeout=15)
+    response = requests.get(url, params=params, timeout=15, verify=SSL_VERIFY)
 
     if response.status_code == 200:
         articles = response.json().get("articles", [])
@@ -53,7 +54,7 @@ def read_wiki(wiki_title: str) -> dict:
     print(f"[Wiki] Fetching Wikipedia article: '{wiki_title}'")
 
     headers = {"User-Agent": "GeoIntelBot/1.0 (research project; Python/requests)"}
-    response = requests.get(url, params=params, headers=headers, timeout=10)
+    response = requests.get(url, params=params, headers=headers, timeout=10, verify=SSL_VERIFY)
 
     if response.status_code == 200:
         data  = response.json()

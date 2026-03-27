@@ -6,7 +6,7 @@
 
 import requests
 import yfinance as yf
-from config import COUNTRY_CODES, STOCK_INDICES
+from config import COUNTRY_CODES, STOCK_INDICES, SSL_VERIFY
 
 WORLD_BANK_BASE = "https://api.worldbank.org/v2"
 
@@ -29,7 +29,7 @@ def fetch_world_bank(country: str) -> dict:
     for key, indicator in WB_INDICATORS.items():
         try:
             url  = f"{WORLD_BANK_BASE}/country/{code}/indicator/{indicator}?format=json&mrv=1"
-            resp = requests.get(url, timeout=10)
+            resp = requests.get(url, timeout=10, verify=SSL_VERIFY)
             if resp.status_code == 200:
                 data = resp.json()
                 if len(data) > 1 and data[1]:
