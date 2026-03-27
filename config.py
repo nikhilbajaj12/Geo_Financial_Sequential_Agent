@@ -5,11 +5,18 @@
 # ─────────────────────────────────────────────
 
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 WIKI_BASE_URL   = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
 # Set SSL_VERIFY=false in office environments with corporate proxy
 SSL_VERIFY = os.getenv("SSL_VERIFY", "true").lower() != "false"
+
+if not SSL_VERIFY:
+    import ssl, urllib3
+    ssl._create_default_https_context = ssl._create_unverified_context
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 OLLAMA_MODEL    = os.getenv("OLLAMA_MODEL",    "llama3.2")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
