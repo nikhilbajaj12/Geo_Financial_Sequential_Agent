@@ -1,36 +1,40 @@
 # ─────────────────────────────────────────────
 # tools/extractor_tools.py
 # ─────────────────────────────────────────────
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import requests
-from datetime import datetime, timedelta
-from config import NEWS_API_KEY
 
 
-def read_news(country: str, months: int = 24) -> dict:
-    """Fetch latest news for a country from TheNewsAPI (past N months)."""
+def read_news(country: str) -> dict:
+    """Fetch latest news for a country from GDELT (free, no API key needed)."""
 
-    published_after = (datetime.now() - timedelta(days=months * 30)).strftime("%Y-%m-%d")
-
-    url = "https://api.thenewsapi.com/v1/news/all"
+    url = "https://api.gdeltproject.org/api/v2/doc/doc"
     params = {
-        "search":          country,
-        "language":        "en",
-        "api_token":       NEWS_API_KEY,
-        "limit":           10,
-        "published_after": published_after,
-        "sort":            "published_at",
+        "query":      f'"{country}" sourcelang:english',
+        "mode":       "artlist",
+        "maxrecords": 10,
+        "format":     "json",
+        "timespan":   "1year",
     }
 
-    print(f"[News] Fetching news for '{country}' after {published_after}")
+    print(f"[News] Fetching GDELT news for '{country}'")
 
-    response = requests.get(url, params=params, timeout=10, verify=False)
+    response = requests.get(url, params=params, timeout=15)
 
     if response.status_code == 200:
-        return response.json()
+        articles = response.json().get("articles", [])
+        mapped = [
+            {
+                "title":        a.get("title", ""),
+                "description":  "",
+                "content":      "",
+                "url":          a.get("url", ""),
+                "published_at": a.get("seendate", ""),
+            }
+            for a in articles
+        ]
+        return {"data": mapped}
 
-    return {"error": f"News API error: {response.status_code}", "data": []}
+    return {"error": f"GDELT API error: {response.status_code}", "data": []}
 
 
 def read_wiki(wiki_title: str) -> dict:
@@ -49,7 +53,7 @@ def read_wiki(wiki_title: str) -> dict:
     print(f"[Wiki] Fetching Wikipedia article: '{wiki_title}'")
 
     headers = {"User-Agent": "GeoIntelBot/1.0 (research project; Python/requests)"}
-    response = requests.get(url, params=params, headers=headers, timeout=10, verify=False)
+    response = requests.get(url, params=params, headers=headers, timeout=10)
 
     if response.status_code == 200:
         data  = response.json()

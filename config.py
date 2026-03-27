@@ -6,7 +6,6 @@
 
 import os
 
-NEWS_API_KEY    = os.getenv("NEWS_API_KEY",    "pooakdx2t3M5KAArBddk7aCAcAWqfiRUJmt3QGan")
 WIKI_BASE_URL   = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
 OLLAMA_MODEL    = os.getenv("OLLAMA_MODEL",    "llama3.2")
@@ -111,10 +110,10 @@ STOCK_INDICES = {
 
 def validate_config():
     errors = []
-    if not NEWS_API_KEY:
-        errors.append("NEWS_API_KEY missing")
     if not OLLAMA_BASE_URL:
         errors.append("OLLAMA_BASE_URL missing")
+    if not OLLAMA_MODEL:
+        errors.append("OLLAMA_MODEL missing")
     if errors:
         raise ValueError(f"Config Error: {errors}")
 

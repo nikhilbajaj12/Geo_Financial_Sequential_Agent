@@ -25,7 +25,7 @@ class OrchestratorAgent:
         pre_trend   = correlated.get("trend", "")
         now         = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-        wiki_text  = (transformed.get("wiki") or {}).get("text", "No Wikipedia data available.")
+        wiki_text  = (transformed.get("wiki") or {}).get("text", "") or rag_text or "No Wikipedia data available."
         news_items = transformed.get("news", [])
         news_text  = "\n".join(
             f"• [{item.get('published', '')[:10]}] {item['text']}"
@@ -34,16 +34,14 @@ class OrchestratorAgent:
 
         fin_text = transformed.get("financial_text", "") or ""
 
-        # ── Financial query gets extra instruction ──
-        fin_instruction = ""
-        if query_type == "financial" or fin_text:
-            fin_instruction = (
-                "\n- financial_summary : Provide detailed financial analysis using the "
-                "financial indicators below (GDP, FDI, inflation, ROI, stock performance). "
-                "Include actual numbers from the data."
-            )
-        else:
-            fin_instruction = "\n- financial_summary : Set to null (no financial data requested)"
+        # ── Financial instruction — use fin_text or RAG chunks if available ──
+        has_financial_data = bool(fin_text) or "GDP" in rag_text or "Financial indicators" in rag_text
+        fin_instruction = (
+            "\n- financial_summary : Provide financial analysis using GDP, FDI, inflation, "
+            "stock performance from the financial data or RAG chunks above. Include actual numbers."
+            if has_financial_data else
+            "\n- financial_summary : Set to null (no financial data available)"
+        )
 
         trend_block = f"═══ PRE-ANALYSIS TREND ═══\n{pre_trend}\n\n" if pre_trend else ""
 
@@ -89,6 +87,20 @@ class OrchestratorAgent:
             trend = ""
             fin   = llm_service.generate([HumanMessage(content=f"Provide financial analysis with key indicators for: {query}")]) if query_type == "financial" else None
             summ  = plain.split("\n")[0][:300] if plain else f"Analysis for: {query}"
+
+        # ── Per-field recovery if structured output returned empty strings ──
+        context_snippet = rag_text[:1500] or wiki_text[:1500]
+        if not hist:
+            print("[Orchestrator Agent] historical_background empty — regenerating...")
+            hist = llm_service.generate([HumanMessage(content=(
+                f"In 2-3 sentences, summarize major historical geopolitical events and trends "
+                f"for this query: {query}\n\nContext:\n{context_snippet}"
+            ))])
+        if fin is None and has_financial_data:
+            print("[Orchestrator Agent] financial_summary empty — regenerating...")
+            fin = llm_service.generate([HumanMessage(content=(
+                f"Provide a brief financial analysis (GDP, inflation, growth) for: {query}\n\nContext:\n{context_snippet}"
+            ))])
 
         elapsed = round(time.time() - start, 2)
         print(f"[Orchestrator Agent] Done ({elapsed}s)")

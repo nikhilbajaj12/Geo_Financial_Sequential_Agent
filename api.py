@@ -1,8 +1,6 @@
 # ─────────────────────────────────────────────
 # api.py
 # ─────────────────────────────────────────────
-import ssl_patch  # noqa: F401 — must be first
-
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -78,11 +76,14 @@ def analyze(req: QueryRequest) -> ETLReport:
     if not query:
         return ETLReport(query="", summary="Query cannot be empty.")
 
+    if len(query) > 500:
+        return ETLReport(query=query, summary="Query too long. Max 500 characters.")
+
     state = get_initial_state(query)
     try:
         result = pipeline.run(state)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal server error.")
     return result
 
 
@@ -91,4 +92,4 @@ def analyze(req: QueryRequest) -> ETLReport:
 # ─────────────────────────────────────────────
 
 if __name__ == "__main__":
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=False)
+    uvicorn.run("api:app", host="127.0.0.1", port=8000, reload=False)

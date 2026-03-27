@@ -9,11 +9,21 @@ import json
 from datetime import datetime, timedelta
 from typing import Optional
 import chromadb
-from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
+from chromadb.utils.embedding_functions import EmbeddingFunction
+from langchain_ollama import OllamaEmbeddings
 
-from config import DB_PATH, VECTOR_TOP_K
+from config import DB_PATH, VECTOR_TOP_K, OLLAMA_MODEL, OLLAMA_BASE_URL
 
 _METADATA_FILE = os.path.join(DB_PATH, "meta.json")
+
+
+class _OllamaEF(EmbeddingFunction):
+    """ChromaDB-compatible wrapper around Ollama embeddings — fully local, no download."""
+    def __init__(self):
+        self._emb = OllamaEmbeddings(model=OLLAMA_MODEL, base_url=OLLAMA_BASE_URL)
+
+    def __call__(self, input):
+        return self._emb.embed_documents(list(input))
 
 
 class DBService:
@@ -21,7 +31,7 @@ class DBService:
     def __init__(self):
         os.makedirs(DB_PATH, exist_ok=True)
         self.client     = chromadb.PersistentClient(path=DB_PATH)
-        self.ef         = DefaultEmbeddingFunction()
+        self.ef         = _OllamaEF()
         self.collection = self.client.get_or_create_collection(
             name="geo_intel",
             embedding_function=self.ef,

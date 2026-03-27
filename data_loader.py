@@ -3,7 +3,6 @@
 #
 # Purpose : Pre-load all 20 countries into ChromaDB
 # Run     : python data_loader.py
-import ssl_patch  # noqa: F401 — must be first
 # ─────────────────────────────────────────────
 
 import time
@@ -41,7 +40,7 @@ def load_all_countries(force: bool = False):
     start = time.time()
 
     failed = []
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=2) as executor:
         futures = {executor.submit(load_country, c): c for c in TOP_20_COUNTRIES}
         for future in as_completed(futures):
             country = futures[future]
