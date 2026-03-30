@@ -2,7 +2,7 @@
 # mcp_server.py
 #
 # Purpose : MCP server for Geo Intelligence Pipeline
-# Connect : Cline / Claude Desktop via stdio
+# Connect : Cline / 
 # ─────────────────────────────────────────────
 import json
 from mcp.server.fastmcp import FastMCP

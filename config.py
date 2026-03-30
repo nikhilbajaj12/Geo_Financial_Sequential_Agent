@@ -5,13 +5,12 @@
 # ─────────────────────────────────────────────
 
 import os
-from dotenv import load_dotenv
-load_dotenv()
+
 
 WIKI_BASE_URL   = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
 # Set SSL_VERIFY=false in office environments with corporate proxy
-SSL_VERIFY = os.getenv("SSL_VERIFY", "true").lower() != "false"
+SSL_VERIFY = os.getenv("SSL_VERIFY", "false").lower() != "false"
 
 if not SSL_VERIFY:
     import ssl, urllib3
